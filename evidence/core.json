@@ -1,0 +1,17 @@
+{
+  "invarianceCases": 8,
+  "rejected": 35,
+  "adjacent": [
+    -100,
+    0,
+    100
+  ],
+  "identical": [
+    0,
+    0
+  ],
+  "separate": [
+    -100,
+    100
+  ]
+}

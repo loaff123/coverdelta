@@ -1,0 +1,23 @@
+{
+  "url": "https://www.mrlc.gov/geoserver/wcs?service=WCS&version=1.0.0&request=GetCoverage&coverage=mrlc_download:NLCD_2021_Impervious_L48&CRS=EPSG:5070&BBOX=1618695,1924455,1619055,1924755&WIDTH=12&HEIGHT=10&FORMAT=GeoTIFF",
+  "sha256": "b4afd28841fb436b822defc135fa7e81ce2ac97a95b81b6d9322b89c8f7a75ee",
+  "transform": [
+    30.0,
+    0.0,
+    0.0,
+    1618695.0,
+    0.0,
+    -30.0,
+    0.0,
+    1924755.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+  ],
+  "matched": 120
+}

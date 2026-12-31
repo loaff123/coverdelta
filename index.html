@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102e38">
+<title>CoverDelta · Land cover comparison</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.mjs"></script>
+</head>
+<body>
+<header><div class="wrap row">
+  <div class="brand"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><path d="M2 2h24v24H2z" fill="#ffac74"/><path d="M10 10h24v24H10z" fill="#75e3da"/><path d="M10 10h16v16H10z" fill="#144b56"/><path d="M10 18h16M18 10v16" stroke="#75e3da" stroke-width="1.5"/></svg>CoverDelta</div>
+  <div class="buttons"><button id="method" data-cn="原理">Method</button><button id="lang" lang="zh-CN">简中</button></div>
+</div></header>
+<main class="wrap">
+  <div class="row heading">
+    <div><h1 data-cn="地表覆盖率比较">Land cover comparison</h1><p data-cn="只知道每个像元的覆盖率，能判断哪个区域更高吗？">Can the pixel values tell us which zone has more cover per unit area?</p></div>
+    <div class="buttons">
+      <select id="example" aria-label="Example">
+        <option value="demo" data-cn="不透水面">Impervious surface</option>
+        <option value="strip" data-cn="模拟 · 共享中间像元">Simulated · Shared pixel</option>
+        <option value="identical" data-cn="模拟 · 重合区域">Simulated · Same zones</option>
+        <option value="disjoint" data-cn="模拟 · 分离区域">Simulated · Disjoint</option>
+        <option value="missing" data-cn="模拟 · 数据缺失">Simulated · Missing data</option>
+        <option value="custom" disabled data-cn="自定义">Custom</option>
+      </select>
+      <button id="reset" data-cn="重置">Reset</button>
+    </div>
+  </div>
+  <div class="layout">
+    <section class="mapCard">
+      <div class="row"><h2 data-cn="像元覆盖率">Pixel cover</h2><div class="ramp">0% <i></i> 100%</div></div>
+      <p id="origin"></p>
+      <div id="field">
+        <canvas id="map" tabindex="0" role="img" aria-label="Coverage grid" aria-describedby="mapHelp cell"></canvas>
+      </div>
+      <div class="row selection"><strong id="selected"></strong><a href="#cell" data-cn="查看分配 ↓">Inspect pixel ↓</a></div>
+      <div class="row zones">
+        <div><b>A</b> <span id="areaA"></span></div>
+        <div><b>B</b> <span id="areaB"></span></div>
+        <div><span data-cn="交集">Overlap</span> <strong id="overlap"></strong></div>
+        <button id="swap" data-cn="交换 A / B">Swap A / B</button>
+      </div>
+      <p id="mapHelp" data-cn="点选像元，或聚焦地图后用方向键移动。面积以像元为单位，斜线表示缺失。">Click a pixel or focus the map and use the arrow keys. Areas are in pixel units. Hatching marks missing values.</p>
+    <div class="row bounds">
+        <span data-cn="各区域覆盖率范围">Cover by zone</span>
+        <strong>A &nbsp; <span id="aRange"></span></strong>
+        <strong>B &nbsp; <span id="bRange"></span></strong>
+      </div>
+    </section>
+    <div class="panel">
+      <section class="contrast">
+        <div class="row"><h2 data-cn="覆盖率差值">Cover difference</h2><strong class="pair">A − B</strong></div>
+        <div aria-live="polite" aria-atomic="true">
+          <div class="range"><strong id="low"></strong> <span data-cn="至">to</span> <strong id="high"></strong> <span data-cn="个百分点">pp</span></div>
+          <p id="status"></p>
+        </div>
+        <div class="plot">
+          <div class="row"><span data-cn="独立估算后相减">Separate bounds</span><strong id="separate"></strong></div>
+          <div class="track"><i id="outer"></i></div>
+          <div class="row"><span data-cn="同一地表的可行范围">Shared surface</span><strong id="joint"></strong></div>
+          <div class="track"><i id="inner"></i></div>
+          <div class="row"><span data-cn="像元内均匀分布">Uniform within pixels</span><strong id="uniform"></strong></div>
+          <div class="track"><i id="dot"></i></div>
+          <div class="axis"><span id="x0"></span><span>0</span><span id="x1"></span></div>
+        </div>
+        <div class="row"><label for="error" data-cn="各像元允许误差">Allowed error per pixel</label><output id="tolerance" for="error"></output></div>
+        <input type="range" id="error" min="0" max="100" step="1" value="0">
+        <p id="uncertainty"></p>
+      </section>
+      <section class="inspect">
+        <div class="row"><h2 id="cell" tabindex="-1" aria-live="polite"></h2><span id="pixel"></span></div>
+        <p data-cn="各部分占整个像元的百分比。后两列给出实现差值下限和上限时的覆盖量。">Percent of the whole pixel. The last two columns show the cover allocated at each extreme of A − B.</p>
+        <table aria-labelledby="cell">
+          <thead><tr><th scope="col" data-cn="区域">Part</th><th scope="col" data-cn="面积">Area</th><th scope="col" data-cn="下限时">At low</th><th scope="col" data-cn="上限时">At high</th></tr></thead>
+          <tbody id="parts"></tbody>
+        </table>
+        <form id="jump" class="buttons" hidden>
+          <label for="iy" data-cn="行">Row</label><input id="iy" type="number" min="1" required>
+          <label for="ix" data-cn="列">Col</label><input id="ix" type="number" min="1" required>
+          <button data-cn="定位">Go</button>
+        </form>
+        <form id="pixelForm" class="buttons">
+          <label for="value" data-cn="像元覆盖率">Pixel %</label><input id="value" type="number" min="0" max="100" step="1" required>
+          <button data-cn="设置" id="set">Set</button><button type="button" id="clear" data-cn="设为缺失">Mark missing</button>
+        </form>
+      </section>
+    </div>
+  </div>
+  <section class="row files">
+    <div><h2 data-cn="输入与导出">Data &amp; exports</h2><p data-cn="导入报告仅重算输入，核验请用命令行。数据留在页面内，刷新前请保存。" >Import recalculates inputs. Use the CLI to verify reports. Data stays in this tab. Save before reloading.</p></div>
+    <div class="buttons">
+      <button id="edit" data-cn="编辑 JSON">Edit JSON</button>
+      <label class="upload"><span data-cn="导入">Import</span><input id="import" type="file" accept=".json,application/json"></label>
+      <button id="csv" data-cn="↓ 像元 CSV">↓ Cells CSV</button>
+      <button id="json" class="primary" data-cn="↓ 报告 JSON">↓ Report JSON</button>
+    </div>
+    <p id="notice" role="alert" hidden></p>
+  </section>
+</main>
+<footer class="wrap row"><span data-cn="范围表示模型下的可行结果。">Bounds show what is possible under the model.</span><a href="./LICENSE" download="LICENSE.txt" data-cn="MIT 许可">MIT License</a></footer>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <h2 id="guideTitle" data-cn="如何理解结果">Reading the comparison</h2>
+  <p data-cn="差值为 A 的覆盖率减去 B 的覆盖率，以百分点表示。两个区域按各自面积归一化，重合部分共享同一份地表。">The contrast is cover in A minus cover in B, in percentage points (pp). Each zone has its own area denominator. Where they overlap, they share the same surface.</p>
+  <p data-cn="均匀估计把像元内的覆盖物按面积均分。独立范围允许同一块地面在两个区域中有不同分布，可能高估不确定性。联合范围对每个像元的 A 独有、B 独有、重合及外部四部分统一分配覆盖量。">The uniform estimate spreads each pixel’s cover evenly. Subtracting separate bounds may overstate uncertainty because the two allocations can disagree. Shared bounds allocate cover once across the four parts of each pixel.</p>
+  <p data-cn="滑动条为每个已知像元设置上下浮动量，限制在 0% 至 100%。缺失像元可取完整范围。若缺失像元与任一多边形相交，均匀估计不可用。">The slider widens known pixel values in both directions, clipped to 0–100%. Missing pixels span this whole range. If one contributes to either zone the uniform estimate is unavailable.</p>
+  <p data-cn="模型假定等面积像元，覆盖物可在像元内任意分布，不考虑空间连续性。结果仅用于敏感性分析。页面数值经过舍入，完整精度请见 JSON 报告。">The model assumes equal-area pixels and allows any arrangement of cover inside a pixel, without spatial continuity constraints. Use it for sensitivity analysis. Displayed figures are rounded. Download the JSON report for full precision.</p>
+  <p data-cn="试试「共享中间像元」。中间像元在两边的权重相同，误差互相抵消。独立范围跨过零，联合范围仍能判断 A 更高。">Try Shared pixel. The middle pixel has equal weight in both zones, so its error cancels. The separate range spans zero but the shared range still puts A ahead.</p>
+  <form method="dialog"><button class="primary" data-cn="关闭">Close</button></form>
+</dialog>
+<dialog id="editor" aria-labelledby="editorTitle">
+  <h2 id="editorTitle" data-cn="编辑网格与多边形">Edit grid and polygons</h2>
+  <p data-cn="grid 为 1–128 行、1–128 列的整数百分比，缺失用 null。error 为 0–100 整数。a 和 b 分别为 3–64 个 [x,y] 顶点的简单多边形，末尾不重复首点，面积至少 0.01 像元。">Use 1–128 rows and columns of integer percentages or null for missing data. Set error to an integer from 0 to 100. Each of a and b needs 3–64 [x,y] vertices forming a simple polygon of at least 0.01 pixel area. Omit the closing vertex.</p>
+  <p data-cn="左上角为 [0,0]，向右为 x 正方向，向下为 y 正方向。坐标须在网格内，以像元为单位，最多三位小数。">The upper left is [0,0]. The x axis runs right and y runs down. Keep coordinates within the grid in pixel units, with up to three decimal places.</p>
+  <label for="source" data-cn="输入 JSON">Input JSON</label>
+  <textarea id="source" spellcheck="false" rows="12"></textarea>
+  <p role="alert" id="invalid" hidden></p>
+  <div class="buttons"><button id="apply" class="primary" data-cn="重新计算">Recalculate</button><button id="cancel" data-cn="取消">Cancel</button></div>
+</dialog>
+</body>
+</html>

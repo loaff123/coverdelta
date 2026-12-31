@@ -1,0 +1,28 @@
+{
+  "cases": 297,
+  "cells": 2260,
+  "families": {
+    "adjacent": 36,
+    "coincident": 36,
+    "concave": 36,
+    "contained": 36,
+    "crossing": 36,
+    "offset": 36,
+    "preset_demo": 1,
+    "preset_disjoint": 1,
+    "preset_identical": 1,
+    "preset_missing": 1,
+    "preset_strip": 1,
+    "separated": 36,
+    "shared diagonal": 1,
+    "sliver": 1,
+    "swap": 1,
+    "tilted": 36,
+    "touch": 1
+  },
+  "max_cell_unit_error": 3.552713678800501e-15,
+  "max_pp_error": 4.263256414560601e-14,
+  "rejected_swapped_allocations": true,
+  "seed": 821367,
+  "strictly_tighter": 205
+}

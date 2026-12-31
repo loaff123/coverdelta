@@ -1,0 +1,41 @@
+{
+  "seed": 314157,
+  "experiments": [
+    {
+      "error": 0,
+      "missing": false,
+      "n": 100,
+      "jointMeanPP": 26.656917633547,
+      "separateMeanPP": 33.3095334875689,
+      "narrower": 100,
+      "uniformAvailable": 100,
+      "uniformNonzeroWithoutRobustSign": 100,
+      "robustSign": 0,
+      "extraSigns": 0
+    },
+    {
+      "error": 5,
+      "missing": false,
+      "n": 100,
+      "jointMeanPP": 31.828007021699765,
+      "separateMeanPP": 51.8919010144405,
+      "narrower": 100,
+      "uniformAvailable": 100,
+      "uniformNonzeroWithoutRobustSign": 100,
+      "robustSign": 0,
+      "extraSigns": 0
+    },
+    {
+      "error": 5,
+      "missing": true,
+      "n": 100,
+      "jointMeanPP": 35.639303243597006,
+      "separateMeanPP": 66.18815978480521,
+      "narrower": 100,
+      "uniformAvailable": 3,
+      "uniformNonzeroWithoutRobustSign": 3,
+      "robustSign": 0,
+      "extraSigns": 0
+    }
+  ]
+}
