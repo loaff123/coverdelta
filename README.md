@@ -1,5 +1,7 @@
 # CoverDelta
 
+[Open CoverDelta · 在线体验](https://loaff123.github.io/coverdelta/) · [简体中文](#简体中文)
+
 A 30 m pixel can estimate the fraction of land covered by roads, roofs and other impervious surfaces. It cannot tell you which side of a park boundary contains the pavement. CoverDelta asks whether two zones can still be ranked by their fraction of impervious surface. It also works with other fractional cover grids.
 
 The example uses 120 [USGS NLCD 2021 pixels](https://doi.org/10.5066/P9JZ7AO3) near the Washington Monument and two **illustrative** polygons. Treating each pixel as uniform gives A minus B of **−7.68 percentage points**. Keeping the same pixel totals but moving cover within each pixel gives **−16.99 to +1.19**. The sign can change, even at zero input error.
